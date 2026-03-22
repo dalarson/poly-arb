@@ -1,0 +1,38 @@
+{
+  "name": "poly-arb",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Polymarket arbitrage bot",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "concurrently -n bot,ui -c blue,magenta \"npm run bot\" \"npm run dev:frontend\"",
+    "dev:frontend": "cd frontend && npm run dev",
+    "bot": "ts-node src/bot.ts",
+    "bot:live": "ts-node src/bot.ts --live",
+    "build": "tsc && cd frontend && npm run build",
+    "start": "node dist/bot.js",
+    "test": "jest",
+    "test:watch": "jest --watch"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.8.0",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "node-fetch": "^2.7.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.0.0",
+    "@types/node-fetch": "^2.6.13",
+    "@types/ws": "^8.5.0",
+    "concurrently": "^9.2.1",
+    "jest": "^30.3.0",
+    "ts-jest": "^29.4.6",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.7.0"
+  }
+}
