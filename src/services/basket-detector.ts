@@ -48,12 +48,13 @@ export class BasketArbitrageDetector {
     // Calculate actual profit margin accounting for fee
     const profitMargin = resolutionValue - basketPrice;
 
-    this.logger.debug(
-      `Market ${marketId}: Basket = ${basketPrice.toFixed(4)}, Resolution = ${resolutionValue.toFixed(4)}, Margin = ${(profitMargin * 100).toFixed(2)}% (fee: ${(this.winnerFee * 100).toFixed(1)}%)`
-    );
+    const priceStr = outcomes.map((o) => `${o.name}=$${o.price.toFixed(4)}`).join(', ');
 
     // Only report if profitable above threshold
     if (profitMargin > this.basketThreshold) {
+      this.logger.info(
+        `✅ Opportunity: "${question}" | ${priceStr} | basket=$${basketPrice.toFixed(4)} | margin=${(profitMargin * 100).toFixed(2)}% (threshold=${(this.basketThreshold * 100).toFixed(2)}%)`
+      );
       return {
         market_id: marketId,
         question,
@@ -63,6 +64,14 @@ export class BasketArbitrageDetector {
         timestamp: Date.now(),
       };
     }
+
+    const reason = profitMargin <= 0
+      ? `basket overpriced (loss of ${(profitMargin * -100).toFixed(2)}%)`
+      : `margin ${(profitMargin * 100).toFixed(2)}% < threshold ${(this.basketThreshold * 100).toFixed(2)}%`;
+
+    this.logger.debug(
+      `❌ No arb: "${question}" | ${priceStr} | basket=$${basketPrice.toFixed(4)} | ${reason}`
+    );
 
     return null;
   }
@@ -101,6 +110,7 @@ export class BasketArbitrageDetector {
 
     for (const market of markets) {
       const outcomes: MarketOutcome[] = [];
+      const missing: string[] = [];
 
       for (const [outcomeName, assetId] of Object.entries(market.asset_ids)) {
         const price = this.orderbookManager.getMidPrice(assetId);
@@ -110,14 +120,21 @@ export class BasketArbitrageDetector {
             name: outcomeName,
             price,
           });
+        } else {
+          missing.push(outcomeName);
         }
       }
 
-      if (outcomes.length > 0) {
+      const totalOutcomes = Object.keys(market.asset_ids).length;
+      if (outcomes.length === totalOutcomes) {
         marketMap.set(market.id, {
           question: market.question,
           outcomes,
         });
+      } else if (outcomes.length > 0) {
+        this.logger.debug(
+          `⏭️ Partial data: "${market.question}" — have ${outcomes.length}/${totalOutcomes} prices, missing: ${missing.join(', ')}`
+        );
       }
     }
 

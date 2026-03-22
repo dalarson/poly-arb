@@ -65,11 +65,11 @@ async function main() {
     // Take top N to avoid overload, but this scans many markets
     const maxMarkets = Math.min(50, markets.length);
     marketConfigs = markets.slice(0, maxMarkets).map((m) => ({
-      id: m.condition_id,
+      id: m.conditionId,
       question: m.question,
-      asset_ids: m.tokens.reduce(
-        (acc, token, idx) => {
-          acc[token.outcome] = m.condition_id + '-' + idx;
+      asset_ids: m.outcomes.reduce(
+        (acc: { [outcome: string]: string }, outcome: string, idx: number) => {
+          acc[outcome] = m.clobTokenIds[idx];
           return acc;
         },
         {} as { [outcome: string]: string }

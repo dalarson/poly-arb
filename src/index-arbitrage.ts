@@ -55,11 +55,11 @@ async function main() {
 
     // Build market configs with asset IDs from Polymarket data
     marketConfigs = markets.slice(0, 10).map((m) => ({
-      id: m.condition_id,
+      id: m.conditionId,
       question: m.question,
-      asset_ids: m.tokens.reduce(
-        (acc, token, idx) => {
-          acc[token.outcome] = m.condition_id + '-' + idx;
+      asset_ids: m.outcomes.reduce(
+        (acc: { [outcome: string]: string }, outcome: string, idx: number) => {
+          acc[outcome] = m.clobTokenIds[idx];
           return acc;
         },
         {} as { [outcome: string]: string }
